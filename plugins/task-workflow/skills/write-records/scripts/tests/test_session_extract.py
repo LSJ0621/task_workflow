@@ -421,6 +421,28 @@ class UnknownFormatTest(TempProjects):
         record = self.write_record(out, first=uid(1), last=uid(3), session=SID2)
         self.assertEqual(run(["verify", record], projects=self.projects)[0], 0)
 
+    def test_data_flow_incomplete_ledger_line_is_skipped(self):
+        # 장부가 다 적히지 못했다는 표시 줄(uuid도 시각도 없고 숫자 코드 목록만 있다). 사용자 글과 에이전트 답 사이에 온다
+        ledger = {"type": "data-flow-incomplete", "v": 1, "sessionId": SID2, "codes": [987654]}
+        self.write_session([human(1, "앞 글"), ledger, agent(2, [{"type": "text", "text": "가운데 답"}]),
+                            ledger, human(3, "뒤 글", minute=1)])
+        code, out, err = run(["extract", "--session", SID2, "--from", uid(1), "--to", uid(3)],
+                             projects=self.projects)
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("987654", out)
+        self.assertEqual(out, (
+            "**사용자** (11:00)\n"
+            "> 앞 글\n"
+            "\n"
+            "**에이전트** (11:00)\n"
+            "> 가운데 답\n"
+            "\n"
+            "**사용자** (11:01)\n"
+            "> 뒤 글\n"
+        ))
+        record = self.write_record(out, first=uid(1), last=uid(3), session=SID2)
+        self.assertEqual(run(["verify", record], projects=self.projects)[0], 0)
+
     def test_list_and_find_do_not_stop_on_unknown(self):
         self.write_session([human(1, "앞 글"), {"type": "brand-new-line"}, human(3, "뒤 글")])
         code, out, _ = run(["list", "--session", SID2], projects=self.projects)
