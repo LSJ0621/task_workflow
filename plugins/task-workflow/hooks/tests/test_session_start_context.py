@@ -117,6 +117,65 @@ class SessionStartContextTest(unittest.TestCase):
         self.assertIn("- 고친 날짜: 2026-01-05", out)   # 긴 줄 뒤의 줄이 밀려나지 않는다
         self.assertIn("뒤는 wiki/projects/app.md 에서 읽는다", out)
 
+    def test_long_taste_card_and_board_together_stay_below_the_hook_limit(self):
+        self.write("wiki/context.md", "# 맥락\n\n## taste (취향)\n" + "- 취향 줄\n" * 3000 + "\n## tools\n- 도구 줄\n")
+        self.write("wiki/board.md", "# 상황판\n\n## app\n" + ("- 어디까지: " + "가" * 500 + "\n") * 40)
+        self.write("wiki/projects/app.md", "# app\n\n- 저장소: `%s`\n\n## 유효한 결정\n" % self.app + "- 결정 줄\n" * 3000)
+        out = self.hook(self.app)[1]
+        self.assertLess(len(out), 10000)
+        self.assertIn("뒤는 wiki/context.md 에서 읽는다", out)
+        self.assertIn("[프로젝트 카드: wiki/projects/app.md]", out)   # 긴 취향 절이 카드와 상황판을 밀어내지 않는다
+        self.assertIn("[상황판: wiki/board.md 의 app 묶음]", out)
+        self.assertNotIn("도구 줄", out)
+
+    def write_context(self):
+        self.write("wiki/context.md", (
+            "# 나에 대한 맥락\n\n설명 글.\n\n"
+            "## work (일·목표)\n- 회사 일 줄\n\n"
+            "## taste (소통 방식·선호·성향)\n- 결론을 먼저 듣고 싶어 한다 (X-20260103-01)\n- 버튼은 각진 모양을 좋아한다 (2026-01-04 10:20)\n\n"
+            "## tools (기기)\n- 맥북 줄\n"))
+
+    def test_taste_section_goes_into_a_session_outside_any_project(self):
+        self.write_context()
+        for folder in (self.other, self.tmp, "/"):
+            code, out, err = self.hook(folder)
+            self.assertEqual((code, err), (0, ""), folder)
+            self.assertIn("[사용자의 취향: wiki/context.md 의 taste 절]\n## taste (소통 방식·선호·성향)\n- 결론을 먼저 듣고 싶어 한다", out)
+            self.assertTrue(out.rstrip().endswith("- 버튼은 각진 모양을 좋아한다 (2026-01-04 10:20)"))
+            for word in ("회사 일 줄", "맥북 줄", "설명 글", "프로젝트 카드", "상황판", "저장소다"):
+                self.assertNotIn(word, out)
+            self.assertFalse(out.lstrip().startswith("{"))
+
+    def test_taste_section_comes_with_the_card_in_a_project_folder(self):
+        self.write_context()
+        out = self.hook(self.app)[1]
+        self.assertIn("- 버튼은 각진 모양을 좋아한다", out)
+        self.assertIn("[프로젝트 카드: wiki/projects/app.md]\n# app\n", out)
+        self.assertIn("[상황판: wiki/board.md 의 app 묶음]\n## app\n", out)
+        self.assertLess(out.index("사용자의 취향"), out.index("프로젝트 카드"))
+        for word in ("회사 일 줄", "맥북 줄"):
+            self.assertNotIn(word, out)
+
+    def test_no_taste_section_is_silent(self):
+        self.write("wiki/context.md", "# 나에 대한 맥락\n\n## work (일·목표)\n- 회사 일 줄\n\n## tasteless\n- 다른 절\n")
+        self.assertEqual(self.hook(self.other), (0, "", ""))
+        out = self.hook(self.app)[1]
+        self.assertIn("[프로젝트 카드: wiki/projects/app.md]", out)
+        for word in ("취향", "회사 일 줄", "다른 절"):
+            self.assertNotIn(word, out)
+
+    def test_taste_without_project_cards_folder(self):
+        self.write_context()
+        shutil.rmtree(os.path.join(self.kb, "wiki", "projects"))
+        self.assertIn("- 버튼은 각진 모양을 좋아한다", self.hook(self.app)[1])
+
+    def test_taste_is_not_repeated_on_resume_and_fork(self):
+        self.write_context()
+        for source in ("resume", "fork"):
+            self.assertEqual(self.hook(self.other, source), (0, "", ""))
+        for source in ("startup", "clear", "compact"):
+            self.assertIn("- 버튼은 각진 모양을 좋아한다", self.hook(self.other, source)[1])
+
     def test_hook_is_registered_for_session_start(self):
         with open(os.path.join(HOOKS, "hooks.json"), encoding="utf-8") as handle:
             config = json.load(handle)
@@ -125,7 +184,7 @@ class SessionStartContextTest(unittest.TestCase):
         self.assertEqual(len(commands), 1)
         self.assertIn("session_start_context.py", commands[0])
         self.assertIn("${CLAUDE_PLUGIN_ROOT}", commands[0])
-        self.assertIn("UserPromptSubmit", config["hooks"])
+        self.assertEqual(sorted(config["hooks"]), ["SessionStart"])   # 다른 훅은 걸려 있지 않다
 
 
 if __name__ == "__main__":
