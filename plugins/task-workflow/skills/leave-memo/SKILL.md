@@ -32,7 +32,7 @@ description: 작업하는 세션이 지식 베이스의 지적 기록(log.md)에
 4. **한 줄 덧붙인다.** `log.md` 끝에 덧붙인다. 글은 [글쓰기 규칙](references/writing.md)을 따른다. 한 사건에 두 줄 넘게 쓰지 않는다.
 5. **커밋하고 올린다.** 올리는 일도 이 스킬이 한다. 대신 올려 주는 작업이 따로 없다.
    ```bash
-   cd "$KNOWLEDGE_BASE_DIR"
+   cd "${KNOWLEDGE_BASE_DIR:-.}"   # 환경 변수가 없으면 현재 폴더다("지식 베이스 찾기" 2번)
    git commit -m "메모: <종류> <요지>" -- log.md
    git push || { git pull --rebase && git push; }
    ```
