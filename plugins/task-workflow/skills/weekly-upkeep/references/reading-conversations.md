@@ -35,7 +35,7 @@ for path in sorted(glob.glob(os.path.expanduser("~/.claude/projects/*/*.jsonl"))
         seen.add(d.get("uuid"))
         if isinstance(body, list):
             body = "\n".join(b.get("text") or "[그림]" for b in body if isinstance(b, dict))
-        text = re.sub(r"<(system-reminder|artifact-view-context|side-sessions-event)\b.*?</\1>", "", body or "", flags=re.S).strip()
+        text = re.sub(r"<(system-reminder|artifact-view-context|side-sessions-event|bash-input|bash-stdout|bash-stderr)\b.*?</\1>", "", body or "", flags=re.S).strip()
         when = datetime.fromisoformat(d["timestamp"].replace("Z", "+00:00")).astimezone().strftime("%Y-%m-%d %H:%M")
         if text and when[:10] >= since:
             rows.append("%s | session:%s | %s\n%s\n" % (when, sid, os.path.basename(os.path.dirname(path)), text[:1500]))
@@ -62,6 +62,7 @@ PY
 | 도구 결과 | `type`이 `user`인데 `origin`이 없고 `content`에 `tool_result` 블록이 있다. 뺀다 |
 | 시스템이 넣은 글(스킬 본문, 알림, 서브에이전트가 끝났다는 글) | `isMeta`가 참이거나 `origin.kind`가 `task-notification`, `peer`다. 뺀다 |
 | 예약 실행 세션 | `origin.subkind`가 `scheduled-trigger`이거나 `turnOrigin`이 `scheduled`인 줄이 있다. 그 세션은 통째로 뺀다 |
+| 사용자가 `!`로 친 셸 명령과 그 출력 | `origin.kind`가 `human`인데 글이 `<bash-input>`, `<bash-stdout>`, `<bash-stderr>` 묶음뿐이다. 묶음을 지우면 글이 비어 빠진다. 명령이지 에이전트에게 한 말이 아니다 |
 | 이 세션 자신 | 파일 이름이 환경 변수 `CLAUDE_CODE_SESSION_ID`와 같다. 뺀다 |
 | 이어서 연 세션에 복사된 같은 글 | `uuid`가 같다. 한 번만 싣는다 |
 | 그 말이 나온 때 | `timestamp`(UTC). 이 컴퓨터의 시각으로 바꿔 찍는다 |
