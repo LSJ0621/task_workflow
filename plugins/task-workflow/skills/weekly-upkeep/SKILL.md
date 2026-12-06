@@ -21,10 +21,10 @@ description: 주 1회 정리. 지난 실행 뒤의 지적 기록(log.md)과 그 
 ## 시작하기 전에
 
 1. **세 저장소를 찾는다.** 전역 설정, 플러그인, 지식 베이스다. 위치는 [규칙을 고치는 방법](references/changing-rules.md) "세 저장소"에 있다. 지식 베이스를 못 찾으면 아무것도 쓰지 않고 지식 베이스 위치(`KNOWLEDGE_BASE_DIR`)가 없다고 알린다.
-2. **최신으로 맞춘다.** 지식 베이스와 플러그인에서 `git pull --ff-only`를 한다. 안 되면 `git pull --rebase`. 저장소마다 `git status --short`를 본다. 커밋 안 된 변경이 있는 파일은 건드리지 않는다. 사용자가 작업 중인 것일 수 있어서다.
+2. **최신으로 맞춘다.** 지식 베이스와 플러그인에서 `git pull --ff-only`를 한다. 안 되면 `git pull --rebase`. 커밋 안 된 변경 때문에 그것도 거절되면 받지 않고 진행한다. 올릴 때(9단계) 다시 맞춘다. 저장소마다 `git status --short`를 본다. 커밋 안 된 변경이 있는 파일은 건드리지 않는다. 사용자가 작업 중인 것일 수 있어서다.
 3. **"지난 실행 뒤"를 정한다.** 따로 적어 두는 파일은 없다. `reports/`의 가장 최근 보고서 날짜가 지난 실행일이다. 보고서가 하나도 없으면 7일 전이다.
    ```bash
-   ls "$KNOWLEDGE_BASE_DIR/reports" | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}\.md$' | sort | tail -1
+   ls "${KNOWLEDGE_BASE_DIR:-.}/reports" | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}\.md$' | sort | tail -1
    ```
    그 보고서도 읽는다. 지난주에 무엇을 고쳤고 어떤 실험이 진행 중인지가 거기 있다.
 
@@ -59,8 +59,11 @@ description: 주 1회 정리. 지난 실행 뒤의 지적 기록(log.md)과 그 
    - 부품 수: 스킬, 훅, 서브에이전트, 스크립트, 예약 작업.
      ```bash
      P=<플러그인 저장소>/plugins/task-workflow
-     ls "$P/skills" | wc -l; grep -c '"command":' "$P/hooks/hooks.json"; ls ~/.claude/hooks | wc -l
-     ls "$P/agents" | wc -l; find "$P" -name '*.py' -not -path '*/tests/*' | wc -l; ls ~/.claude/scheduled-tasks | wc -l
+     ls "$P/skills" | wc -l                                                                  # 스킬
+     echo $(( $(grep -c '"command":' "$P/hooks/hooks.json") + $(ls ~/.claude/hooks | wc -l) ))  # 훅(플러그인 + 전역 설정)
+     ls "$P/agents" | wc -l                                                                  # 서브에이전트
+     find "$P" -name '*.py' -not -path '*/tests/*' | wc -l                                   # 스크립트
+     ls ~/.claude/scheduled-tasks | wc -l                                                    # 예약 작업
      ```
    - 규칙 글의 줄 수: `wc -l ~/.claude/CLAUDE.md ~/.claude/output-styles/*.md`
 8. **보고서를 쓴다.** 아래 "보고서" 절대로 `reports/YYYY-MM-DD.md`에 쓴다. 그날 보고서가 이미 있으면(같은 날 두 번째 실행) 덮어쓰지 않고 그 파일 끝에 이어 쓴다. 덮어쓰면 앞 실행이 보고한 것이 사라진다. 이때 "지난 실행 뒤"는 그 보고서의 날짜, 곧 오늘부터다.
