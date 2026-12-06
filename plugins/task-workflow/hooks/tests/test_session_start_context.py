@@ -125,7 +125,7 @@ class SessionStartContextTest(unittest.TestCase):
         self.assertEqual(len(commands), 1)
         self.assertIn("session_start_context.py", commands[0])
         self.assertIn("${CLAUDE_PLUGIN_ROOT}", commands[0])
-        self.assertIn("UserPromptSubmit", config["hooks"])
+        self.assertEqual(sorted(config["hooks"]), ["SessionStart"])   # 다른 훅은 걸려 있지 않다
 
 
 if __name__ == "__main__":
