@@ -10,6 +10,17 @@
           }
         ]
       }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"${CLAUDE_PLUGIN_ROOT}\"/hooks/plain_words_reminder.txt",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   }
 }

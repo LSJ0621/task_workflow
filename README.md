@@ -109,7 +109,7 @@ AGENTS.md의 기록 스킬 사용 안내는 프로젝트 지침이며 실행 훅
 - `.claude-plugin/marketplace.json`: Claude Code 설치 목록 설정.
 - `plugins/task-workflow/.claude-plugin/plugin.json`: Claude Code manifest. 같은 이름·버전을 유지합니다.
 - `plugins/task-workflow/skills/`: 스킬 지침과 필요할 때만 읽는 참고 지침.
-- `plugins/task-workflow/hooks/`: 플러그인 훅 설정(`hooks.json`)과 훅이 돌리는 스크립트. 세션이 시작될 때 지식 베이스 맥락 요약의 취향 절을 보여 주고, 세션이 시작된 폴더가 프로젝트 카드의 저장소 위치와 맞으면 그 카드와 상황판의 그 묶음도 보여 주는 훅 하나가 있습니다. `tests/`에 시험이 있습니다.
+- `plugins/task-workflow/hooks/`: 플러그인 훅 설정(`hooks.json`)과 훅이 돌리는 스크립트. 세션이 시작될 때 지식 베이스 맥락 요약의 취향 절을 보여 주고, 세션이 시작된 폴더가 프로젝트 카드의 저장소 위치와 맞으면 그 카드와 상황판의 그 묶음도 보여 주는 훅이 있습니다. 사용자가 입력할 때마다 못 알아들을 곳(먼저 쓰지 않은 용어, 지어 붙인 이름, 며칠 전 일)을 보라는 글을 붙이는 훅도 있습니다. 2026-12-19에 주 1회 정리가 시작한 실험이고, 판정은 지식 베이스 `log.md`의 experiment 줄에 적힙니다. `tests/`에 시험이 있습니다.
 - `plugins/task-workflow/agents/`: Claude Code 서브에이전트 정의. `verifier`(결과물 검증)가 있습니다.
 - 각 스킬의 `agents/openai.yaml`: UI 표시 정보이며 커스텀 서브에이전트 정의가 아닙니다.
 - `plugins/task-workflow/skills/leave-memo/references/`: 지적 기록 한 줄의 형식(`memo-format.md`)과 지식 베이스 글쓰기 규칙(`writing.md`).

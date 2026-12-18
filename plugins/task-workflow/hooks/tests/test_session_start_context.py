@@ -184,7 +184,17 @@ class SessionStartContextTest(unittest.TestCase):
         self.assertEqual(len(commands), 1)
         self.assertIn("session_start_context.py", commands[0])
         self.assertIn("${CLAUDE_PLUGIN_ROOT}", commands[0])
-        self.assertEqual(sorted(config["hooks"]), ["SessionStart"])   # 다른 훅은 걸려 있지 않다
+        self.assertEqual(sorted(config["hooks"]), ["SessionStart", "UserPromptSubmit"])
+
+    def test_plain_words_reminder_prints_the_text(self):
+        # 2026-12-19 주 1회 정리가 시작한 실험: 입력마다 못 알아들을 곳을 보라는 글을 붙인다
+        with open(os.path.join(HOOKS, "hooks.json"), encoding="utf-8") as handle:
+            config = json.load(handle)
+        [command] = [hook["command"] for group in config["hooks"]["UserPromptSubmit"] for hook in group["hooks"]]
+        result = subprocess.run(["sh", "-c", command], env={**os.environ, "CLAUDE_PLUGIN_ROOT": os.path.dirname(HOOKS)},
+                                input="{}", capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("설명 순서", result.stdout)
 
 
 if __name__ == "__main__":
